@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Aarti 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Caveat:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-1: #fbe9dc;
+    --bg-2: #f3c7ae;
+    --ink: #8a3b3b;
+    --ink-soft: #b77b78;
+    --paper: rgba(255, 249, 246, 0.94);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    font-family: "Caveat", cursive;
+    color: var(--ink);
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- shared screen system ---------- */
+  .screen {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    z-index: 2;
+  }
+  .screen.active { display: flex; animation: fadeUp 0.9s ease both; }
+  .screen.leaving { animation: fadeOut 0.6s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+  /* ---------- rose garden (background) ---------- */
+  #garden { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .rose {
+    position: absolute; border-radius: 50%;
+    background:
+      radial-gradient(circle, #fff7f3 0 13%, transparent 14%),
+      radial-gradient(circle, var(--c1) 0 38%, var(--c2) 72%, #b5584f 100%);
+    box-shadow: inset -4px -6px 10px rgba(120, 40, 40, 0.18);
+    transition: transform 1.2s cubic-bezier(.2,.8,.2,1), opacity 1s;
+  }
+  .rose.bloom { transform: translate(-50%, -50%) scale(1.25) !important; }
+  #garden.dim .rose { opacity: 0.35; }
+
+  /* ---------- intro: gift box ---------- */
+  #intro { cursor: pointer; flex-direction: column; gap: 18px; }
+  .gift {
+    font-size: 110px; line-height: 1;
+    filter: drop-shadow(0 10px 18px rgba(150,60,60,.25));
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-2deg); } }
+  .intro-text {
+    font-family: "Dancing Script", cursive; font-size: 34px; color: #a24a4a;
+  }
+  .tap { font-size: 18px; color: var(--ink-soft); opacity: .8; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  /* ---------- title + poem ---------- */
+  .card-clear { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .big-title {
+    font-family: "Great Vibes", cursive; font-size: clamp(54px, 11vw, 92px);
+    margin: 0; color: #a24a4a; line-height: 1;
+  }
+  .sub { font-size: 22px; color: var(--ink-soft); }
+  .heart-pair { font-size: 60px; margin-top: 8px; }
+  .poem {
+    background: rgba(255,250,247,.75);
+    padding: 22px 28px; border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(150,60,60,.12);
+    font-family: "Dancing Script", cursive; font-size: 26px; line-height: 1.6;
+    color: #7a4242; max-width: 420px;
+  }
+  .poem em { font-style: normal; color: #d0605a; font-weight: 700; }
+
+  /* ---------- lock ---------- */
+  .lock-card {
+    width: min(360px, 100%); padding: 28px 20px 24px;
+    background: rgba(255,246,242,.6);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-radius: 28px; box-shadow: 0 10px 40px rgba(150,60,60,.15);
+  }
+  .lock-icon {
+    width: 70px; height: 70px; margin: 0 auto 6px; border-radius: 50%;
+    background: #fff4ef; display: grid; place-items: center; font-size: 30px;
+    box-shadow: 0 4px 14px rgba(150,60,60,.15);
+  }
+  .lock-title { font-family: "Dancing Script", cursive; font-size: 30px; color: #b35a57; margin: 4px 0 12px; }
+  .dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 8px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #d9837c; transition: background .2s; }
+  .dot.filled { background: #d9837c; }
+  .hint { min-height: 22px; font-size: 18px; color: #c0605a; margin-bottom: 12px; }
+  .shake { animation: shake .45s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+  }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; justify-items: center; }
+  .key {
+    width: 72px; height: 72px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,.75); color: #b35a57;
+    font-family: "Caveat", cursive; font-size: 30px; cursor: pointer;
+    box-shadow: 0 4px 10px rgba(150,60,60,.15);
+    transition: transform .12s, background .2s;
+  }
+  .key:active { transform: scale(.92); background: #fbe0da; }
+  .key.small { font-size: 20px; }
+  .key.blank { visibility: hidden; }
+  .key.ok { background: #d9f0d6; color: #3f7a3a; }
+
+  /* ---------- gallery (polaroids) ---------- */
+  #gallery { flex-direction: column; gap: 18px; }
+  .collage { position: relative; width: min(560px, 100%); height: min(70vh, 520px); }
+  .polaroid {
+    position: absolute; width: 150px; padding: 8px 8px 30px; background: #fffdfb;
+    box-shadow: 0 8px 20px rgba(120,60,60,.25);
+    transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .8s;
+    opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(0deg);
+  }
+  .polaroid.in { opacity: 1; }
+  .polaroid img, .polaroid .ph {
+    width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;
+    background: linear-gradient(135deg, #f6d7c9, #e9a9a0);
+    color: #a24a4a; font-size: 14px; display: grid; place-items: center;
+  }
+  .btn {
+    margin-top: 8px; padding: 10px 26px; border-radius: 30px; border: none;
+    background: #e8857d; color: #fff; font-family: "Caveat", cursive; font-size: 24px;
+    cursor: pointer; box-shadow: 0 6px 16px rgba(180,80,80,.3);
+  }
+  .btn:active { transform: scale(.97); }
+
+  /* ---------- letter ---------- */
+  #letter { flex-direction: column; gap: 14px; }
+  .paper {
+    width: min(560px, 100%); flex: 1 1 auto; min-height: 0; max-height: 80vh;
+    overflow-y: auto; background: var(--paper); border-radius: 14px;
+    padding: 34px 30px; box-shadow: 0 12px 40px rgba(150,60,60,.18);
+    position: relative; text-align: left;
+  }
+  .paper::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+    border-radius: 14px 14px 0 0; background: linear-gradient(90deg, #f3a6a0, #e8857d, #f3a6a0);
+  }
+  .letter {
+    font-family: "Dancing Script", cursive; font-size: 21px; line-height: 1.7;
+    white-space: pre-wrap; color: #7a4242; margin: 0;
+  }
+  .caret::after { content: "|"; margin-left: 2px; color: #c0605a; animation: blink .9s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .paper .foot { text-align: center; color: #d0605a; font-size: 26px; margin-top: 18px; opacity: 0; transition: opacity 1s; }
+  .paper .foot.show { opacity: 1; }
+
+  /* ---------- finale ---------- */
+  #finale { flex-direction: column; gap: 10px; }
+  .finale-line {
+    font-family: "Great Vibes", cursive; font-size: clamp(44px, 9vw, 72px);
+    color: #a24a4a; margin: 0; animation: fadeUp 1.4s ease both;
+  }
+  .finale-from { font-size: 24px; color: var(--ink-soft); animation: fadeUp 2s ease both; }
+  .finale-heart { font-size: 56px; animation: beat 1.4s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+
+  /* ---------- back button ---------- */
+  .back {
+    position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 9;
+    background: rgba(255,255,255,.85); border: none; border-radius: 20px; padding: 7px 14px;
+    font-family: "Caveat", cursive; font-size: 20px; color: #b35a57; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(150,60,60,.15); display: none;
+  }
+  .back.show { display: block; }
+
+  .choose-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .choose-title { font-family: "Great Vibes", cursive; font-size: clamp(40px, 8vw, 60px); margin: 0; color: #a24a4a; }
+  .choices { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .choice {
+    width: 130px; padding: 20px 10px; border: none; border-radius: 22px;
+    background: rgba(255,250,247,.85); box-shadow: 0 8px 22px rgba(150,60,60,.15);
+    font-family: "Caveat", cursive; font-size: 22px; color: #a24a4a; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .15s;
+  }
+  .choice span { font-size: 44px; }
+  .choice:active { transform: scale(.95); }
+  .vinyl {
+    position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    width: 56px; height: 56px; border-radius: 50%; z-index: 9; cursor: pointer; display: none;
+    background: radial-gradient(circle, #e0604f 0 16%, #1d1d1d 17% 60%, #2a2a2a 61%);
+    box-shadow: 0 6px 16px rgba(0,0,0,.3);
+  }
+  body.started .vinyl { display: block; }
+  .vinyl.spin { animation: spin 3s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .letter-photos { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; margin-bottom: 12px; scrollbar-width: none; }
+  .letter-photos::-webkit-scrollbar { display: none; }
+  .letter-photos img {
+    width: 120px; height: 150px; object-fit: cover; flex: 0 0 auto;
+    border-radius: 8px; border: 6px solid #fffdfb; background: #fffdfb;
+    box-shadow: 0 4px 12px rgba(120,60,60,.2); transform: rotate(-2deg);
+  }
+  .letter-photos img:nth-child(even) { transform: rotate(2deg); }
+
+  @media (max-width: 480px) {
+    .poem { font-size: 23px; padding: 18px 20px; }
+    .key { width: 64px; height: 64px; }
+    .paper { padding: 26px 20px; }
+    .letter { font-size: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="garden" aria-hidden="true"></div>
+
+<!-- 1. Gift box intro -->
+<section class="screen active" id="intro">
+  <div class="gift">🎁</div>
+  <div class="intro-text" id="introText"></div>
+  <div class="tap">tap to open</div>
+</section>
+
+<!-- 2. Title -->
+<section class="screen" id="title">
+  <div class="card-clear">
+    <h1 class="big-title">From me to you</h1>
+    <div class="sub">this is how much I love you</div>
+    <div class="heart-pair">💞</div>
+  </div>
+</section>
+
+<!-- 3. Poem -->
+<section class="screen" id="poem">
+  <div class="poem" id="poemText"></div>
+</section>
+
+<!-- 4. Passkey -->
+<section class="screen" id="lock">
+  <div class="lock-card" id="lockCard">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">Enter Passkey</div>
+    <div class="dots" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="hint" id="hint"></div>
+    <div class="keypad" id="keypad"></div>
+  </div>
+</section>
+
+<!-- 4b. Choose your surprise -->
+<section class="screen" id="choose">
+  <div class="choose-wrap">
+    <h2 class="choose-title">Choose your surprise</h2>
+    <div class="choices">
+      <button class="choice" id="pickPhotos"><span>📷</span>Our Polaroids</button>
+      <button class="choice" id="pickLetter"><span>💌</span>Your Letter</button>
+      <button class="choice" id="pickSong"><span>🎵</span>Our Song</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Photo gallery -->
+<section class="screen" id="gallery">
+  <div class="collage" id="collage"></div>
+  <button class="btn" id="toLetter">open your letter 💌</button>
+</section>
+
+<!-- 6. Letter -->
+<section class="screen" id="letter">
+  <div class="paper" id="paper">
+    <div class="letter-photos" id="letterPhotos"></div>
+    <p class="letter caret" id="letterText"></p>
+    <div class="foot" id="foot">💗</div>
+  </div>
+</section>
+
+<!-- 7. Finale -->
+<section class="screen" id="finale">
+  <div class="finale-line" id="finaleLine"></div>
+  <div class="finale-from" id="finaleFrom"></div>
+  <div class="finale-heart">💗</div>
+</section>
+
+<div class="vinyl" id="vinyl" title="Play / pause our song"></div>
+
+<button class="back" id="backBtn">‹ Back</button>
+
+<script>
+  /* ====== EDIT THESE ====== */
+  const NAME = "Aarti";
+  const PASSKEY = "5904";                 // 4-digit code she must enter
+  const INTRO_TEXT = `For you, ${NAME}.`;
+  const POEM = [
+    "In your <em>smile</em>, I found my <em>peace</em>.",
+    "In your <em>love</em>, I found my <em>home</em>."
+  ];
+  // Put your photos here: file names/URLs, e.g. "photos/1.jpg" or "https://...".
+  // Leave empty to show soft placeholder polaroids.
+  const PHOTOS = [
+  "photos/1.webp",
+  "photos/2.webp",
+  "photos/3.webp",
+  "photos/4.webp",
+  "photos/5.webp",
+  "photos/6.webp",
+  "photos/7.webp",
+  "photos/8.webp"
+  ];
+  const LETTER = `My dearest ${NAME},
+
+I made this little world for you. Every rose in it is a small way of saying that you make my days brighter.
+
+Thank you for your laughter, your warm hugs, and the way you make even ordinary moments feel special. Being with you is my favorite part of every day.
+
+I hope you always know how much you mean to me. Today, tomorrow, and always, I am so lucky to be yours.
+
+Love you more than words can say. 💗`;
+  const FINALE = "I will always love you";
+  const FROM = "— from your forever";
+  // Our song: put your own licensed/owned audio file at this path (e.g. "music/song.mp3")
+  const SONG_SRC = "music/song.mp3";
+
+  /* ====== setup ====== */
+  document.getElementById("introText").textContent = INTRO_TEXT;
+  document.getElementById("poemText").innerHTML = POEM.join("<br>");
+  document.getElementById("finaleLine").textContent = FINALE;
+  document.getElementById("finaleFrom").textContent = FROM;
+  document.title = `For ${NAME} 💕`;
+
+  /* ====== screens ====== */
+  const SCREENS = ["intro","title","poem","lock","gallery","letter","finale"];
+  let current = "intro";
+  const backBtn = document.getElementById("backBtn");
+  const garden = document.getElementById("garden");
+
+  function show(id) {
+    const from = document.getElementById(current);
+    const to = document.getElementById(id);
+    from.classList.add("leaving");
+    setTimeout(() => {
+      from.classList.remove("active", "leaving");
+      to.classList.add("active");
+      current = id;
+    }, 500);
+    backBtn.classList.toggle("show", id !== "intro" && id !== "title" && id !== "poem");
+  }
+
+  // Intro tap opens the sequence
+  document.getElementById("intro").addEventListener("click", () => {
+    document.body.classList.add("started");
+    roseBloom();
+    show("title");
+    setTimeout(() => { if (current === "title") show("poem"); }, 3800);
+    setTimeout(() => { if (current === "poem") show("lock"); }, 8000);
+  });
+
+  /* ====== rose garden ====== */
+  const palettes = [
+    ["#f9c3bd","#e07a72"], ["#fbd9d0","#d96b66"], ["#fff1ec","#f0a79f"], ["#f7b3ab","#c95e59"]
+  ];
+  function scatterRoses() {
+    garden.innerHTML = "";
+    const count = Math.max(22, Math.round((innerWidth * innerHeight) / 14000));
+    for (let i = 0; i < count; i++) {
+      const r = document.createElement("div");
+      r.className = "rose";
+      const size = 40 + Math.random() * 70;
+      const [c1, c2] = palettes[i % palettes.length];
+      r.style.setProperty("--c1", c1);
+      r.style.setProperty("--c2", c2);
+      Object.assign(r.style, {
+        width: size + "px", height: size + "px",
+        left: (Math.random() * 100) + "%", top: (Math.random() * 100) + "%",
+        transform: `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`
+      });
+      garden.appendChild(r);
+    }
+  }
+  function roseBloom() {
+    [...garden.children].forEach((r, i) => setTimeout(() => r.classList.add("bloom"), Math.random() * 1200));
+  }
+  scatterRoses();
+  addEventListener("resize", scatterRoses);
+
+  /* ====== passkey ====== */
+  const keypad = document.getElementById("keypad");
+  const dots = [...document.querySelectorAll(".dot")];
+  const hint = document.getElementById("hint");
+  const lockCard = document.getElementById("lockCard");
+  let entered = "";
+
+  ["1","2","3","4","5","6","7","8","9","","0","Clear"].forEach(k => {
+    const b = document.createElement("button");
+    b.className = "key";
+    if (k === "") { b.classList.add("blank"); b.disabled = true; }
+    else if (k === "Clear") { b.classList.add("small"); b.textContent = "Clear"; b.onclick = clearPin; }
+    else { b.textContent = k; b.onclick = () => pressDigit(k); }
+    keypad.appendChild(b);
+  });
+  function renderDots() { dots.forEach((d, i) => d.classList.toggle("filled", i < entered.length)); }
+  function pressDigit(d) {
+    if (entered.length >= 4) return;
+    entered += d; hint.textContent = ""; renderDots();
+    if (entered.length === 4) setTimeout(checkPin, 200);
+  }
+  function clearPin() { entered = ""; renderDots(); }
+  function checkPin() {
+    if (entered === PASSKEY) {
+      hint.textContent = "unlocked 💗";
+      dots.forEach(d => d.style.background = "#7fb77a");
+      setTimeout(() => { dots.forEach(d => d.style.background = ""); roseBloom(); show("choose"); }, 900);
+    } else {
+      hint.textContent = "wrong passkey, try again 💔";
+      lockCard.classList.remove("shake"); void lockCard.offsetWidth; lockCard.classList.add("shake");
+      setTimeout(clearPin, 500);
+    }
+  }
+  addEventListener("keydown", e => {
+    if (current !== "lock") return;
+    if (/^[0-9]$/.test(e.key)) pressDigit(e.key);
+    else if (e.key === "Backspace" || e.key === "Escape") clearPin();
+  });
+
+  /* ====== gallery ====== */
+  const pastel = ["#f6d7c9","#f2c1b5","#ebb3a8","#f8e2d6","#e9c3b8","#f3d0c4"];
+  function buildGallery() {
+    const collage = document.getElementById("collage");
+    if (collage.children.length) return;
+    const slots = PHOTOS.length ? PHOTOS.length : 6;
+    for (let i = 0; i < slots; i++) {
+      const p = document.createElement("div");
+      p.className = "polaroid";
+      const x = 18 + Math.random() * 64, y = 18 + Math.random() * 64, rot = -12 + Math.random() * 24;
+      const pos = { left: x + "%", top: y + "%" };
+      Object.assign(p.style, pos);
+      p.dataset.rot = rot;
+      if (PHOTOS[i]) {
+        const img = document.createElement("img"); img.src = PHOTOS[i]; img.alt = "";
+        p.appendChild(img);
+      } else {
+        const ph = document.createElement("div"); ph.className = "ph";
+        ph.style.background = pastel[i % pastel.length];
+        ph.textContent = "your photo";
+        p.appendChild(ph);
+      }
+      collage.appendChild(p);
+      setTimeout(() => {
+        p.classList.add("in");
+        p.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+      }, 200 + i * 220);
+    }
+  }
+  document.getElementById("toLetter").onclick = () => { show("letter"); setTimeout(typeLetter, 600); };
+  document.getElementById("pickPhotos").onclick = () => { buildGallery(); show("gallery"); };
+  document.getElementById("pickLetter").onclick = () => { show("letter"); setTimeout(typeLetter, 600); };
+  document.getElementById("pickSong").onclick = () => startSong();
+
+  /* ====== letter (typewriter) ====== */
+  let typingTimer = null;
+  function typeLetter() {
+    const el = document.getElementById("letterText");
+    const foot = document.getElementById("foot");
+    const paper = document.getElementById("paper");
+    el.textContent = ""; el.classList.add("caret"); foot.classList.remove("show");
+    const lp = document.getElementById("letterPhotos");
+    if (!lp.children.length) PHOTOS.forEach(src => { const im = new Image(); im.src = src; im.alt = ""; lp.appendChild(im); });
+    let i = 0;
+    clearInterval(typingTimer);
+    typingTimer = setInterval(() => {
+      el.textContent = LETTER.slice(0, ++i);
+      paper.scrollTop = paper.scrollHeight;
+      if (i >= LETTER.length) {
+        clearInterval(typingTimer);
+        el.classList.remove("caret");
+        foot.classList.add("show");
+        setTimeout(() => { if (current === "letter") show("finale"); }, 6000);
+      }
+    }, 32);
+  }
+
+  /* ====== our song (vinyl player) ====== */
+  const song = new Audio(SONG_SRC);
+  song.loop = true;
+  const vinyl = document.getElementById("vinyl");
+  let playing = false;
+  function startSong() {
+    if (playing) return;
+    song.play().then(() => {
+      playing = true;
+      vinyl.classList.add("spin");
+    }).catch(() => {
+      alert("Add your song file at: " + SONG_SRC);
+    });
+  }
+  function toggleSong() {
+    if (playing) {
+      song.pause();
+      playing = false;
+      vinyl.classList.remove("spin");
+    } else {
+      startSong();
+    }
+  }
+  vinyl.onclick = toggleSong;
+
+  /* ====== back ====== */
+  backBtn.onclick = () => {
+    clearInterval(typingTimer);
+    if (current === "letter" || current === "finale" || current === "gallery") {
+      // return to gallery
+      document.querySelectorAll(".screen.active").forEach(s => s.classList.remove("active"));
+      document.getElementById("choose").classList.add("active");
+      current = "choose";
+      backBtn.classList.add("show");
+    } else {
+      document.querySelectorAll(".screen.active").forEach(s => s.classList.remove("active"));
+      document.getElementById("lock").classList.add("active");
+      current = "lock";
+      clearPin();
+    }
+  };
+</script>
+</body>
+</html>
