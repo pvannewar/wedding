@@ -213,6 +213,27 @@
   }
   .letter-photos img:nth-child(even) { transform: rotate(2deg); }
 
+  /* ---------- proposal ---------- */
+  .prop-wrap, .prop-yes { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .prop-yes { display: none; }
+  .prop-yes.show { display: flex; }
+  .prop-emoji { font-size: 90px; animation: bob 2.4s ease-in-out infinite; }
+  .prop-title {
+    font-family: "Great Vibes", cursive; font-size: clamp(40px, 8vw, 64px);
+    margin: 0; color: #a24a4a; line-height: 1.1; max-width: 620px;
+  }
+  .prop-btns { position: relative; display: flex; gap: 18px; align-items: center; justify-content: center; min-height: 70px; }
+  .prop-btns .btn { margin-top: 0; }
+  .btn.no { background: #cfcfcf; color: #6b5a5a; box-shadow: none; transition: transform .25s; touch-action: none; }
+  .prop-msg { min-height: 28px; font-size: 22px; color: #c0605a; }
+  .yes-title { font-family: "Great Vibes", cursive; font-size: clamp(50px, 10vw, 84px); color: #a24a4a; margin: 0; }
+  .yes-sub { font-size: 24px; color: var(--ink-soft); }
+  .heartfall {
+    position: fixed; top: -40px; font-size: 26px; z-index: 3; pointer-events: none;
+    animation-name: fall; animation-timing-function: linear; animation-fill-mode: forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
   @media (max-width: 480px) {
     .poem { font-size: 23px; padding: 18px 20px; }
     .key { width: 64px; height: 64px; }
@@ -266,6 +287,7 @@
       <button class="choice" id="pickPhotos"><span>📷</span>Our Polaroids</button>
       <button class="choice" id="pickLetter"><span>💌</span>Your Letter</button>
       <button class="choice" id="pickSong"><span>🎵</span>Our Song</button>
+      <button class="choice" id="pickAsk"><span>💍</span>Our Question</button>
     </div>
   </div>
 </section>
@@ -290,6 +312,23 @@
   <div class="finale-line" id="finaleLine"></div>
   <div class="finale-from" id="finaleFrom"></div>
   <div class="finale-heart">💗</div>
+</section>
+
+<!-- 8. Proposal -->
+<section class="screen" id="proposal">
+  <div class="prop-wrap" id="propWrap">
+    <div class="prop-emoji">💍</div>
+    <h2 class="prop-title" id="propTitle"></h2>
+    <div class="prop-btns">
+      <button class="btn" id="yesBtn">Yes 💖</button>
+      <button class="btn no" id="noBtn">No</button>
+    </div>
+    <div class="prop-msg" id="propMsg"></div>
+  </div>
+  <div class="prop-yes" id="propYes">
+    <div class="yes-title">Yay!! 💞</div>
+    <div class="yes-sub">you just made me the happiest person alive</div>
+  </div>
 </section>
 
 <div class="vinyl" id="vinyl" title="Play / pause our song"></div>
@@ -514,10 +553,46 @@ Love you more than words can say. 💗`;
   }
   vinyl.onclick = toggleSong;
 
+  /* ====== proposal ====== */
+  document.getElementById("propTitle").textContent = `${NAME}, will you be my forever? 💍`;
+  document.getElementById("pickAsk").onclick = () => show("proposal");
+  const noBtn = document.getElementById("noBtn");
+  const propMsg = document.getElementById("propMsg");
+  const noMessages = ["are you sure? 🥺", "think again 💭", "pretty please? 🌹", "that button is shy, try Yes! 💖"];
+  let noTries = 0;
+  function dodge(e) {
+    e.preventDefault();
+    const x = (Math.random() * 240 - 120).toFixed(0);
+    const y = (Math.random() * 80 - 40).toFixed(0);
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    propMsg.textContent = noMessages[noTries % noMessages.length];
+    noTries++;
+  }
+  noBtn.addEventListener("pointerdown", dodge);
+  document.getElementById("yesBtn").onclick = () => {
+    document.getElementById("propWrap").style.display = "none";
+    document.getElementById("propYes").classList.add("show");
+    rainHearts(45);
+  };
+  function rainHearts(n) {
+    const icons = ["💖", "💗", "💞", "🌹"];
+    let c = 0;
+    const t = setInterval(() => {
+      const h = document.createElement("div");
+      h.className = "heartfall";
+      h.textContent = icons[c % icons.length];
+      h.style.left = (Math.random() * 100) + "vw";
+      h.style.animationDuration = (3 + Math.random() * 3) + "s";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 6500);
+      if (++c >= n) clearInterval(t);
+    }, 120);
+  }
+
   /* ====== back ====== */
   backBtn.onclick = () => {
     clearInterval(typingTimer);
-    if (current === "letter" || current === "finale" || current === "gallery") {
+    if (current === "letter" || current === "finale" || current === "gallery" || current === "proposal") {
       // return to gallery
       document.querySelectorAll(".screen.active").forEach(s => s.classList.remove("active"));
       document.getElementById("choose").classList.add("active");
