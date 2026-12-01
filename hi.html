@@ -234,6 +234,12 @@
   }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
+  /* ---------- pixel portrait ---------- */
+  #pixel { flex-direction: column; gap: 14px; }
+  #pixelCanvas { width: min(420px, 90vw); height: auto; border-radius: 16px; background: rgba(255,250,247,.6); box-shadow: 0 10px 30px rgba(150,60,60,.18); }
+  .pixel-caption { font-family: "Dancing Script", cursive; font-size: 26px; color: #a24a4a; opacity: 0; transition: opacity 1.2s; }
+  .pixel-caption.show { opacity: 1; }
+
   @media (max-width: 480px) {
     .poem { font-size: 23px; padding: 18px 20px; }
     .key { width: 64px; height: 64px; }
@@ -288,6 +294,7 @@
       <button class="choice" id="pickLetter"><span>💌</span>Your Letter</button>
       <button class="choice" id="pickSong"><span>🎵</span>Our Song</button>
       <button class="choice" id="pickAsk"><span>💍</span>Our Question</button>
+      <button class="choice" id="pickPixel"><span>🖼️</span>Our Portrait</button>
     </div>
   </div>
 </section>
@@ -312,6 +319,12 @@
   <div class="finale-line" id="finaleLine"></div>
   <div class="finale-from" id="finaleFrom"></div>
   <div class="finale-heart">💗</div>
+</section>
+
+<!-- 9. Pixel portrait -->
+<section class="screen" id="pixel">
+  <canvas id="pixelCanvas"></canvas>
+  <div class="pixel-caption" id="pixelCaption"></div>
 </section>
 
 <!-- 8. Proposal -->
@@ -553,6 +566,99 @@ Love you more than words can say. 💗`;
   }
   vinyl.onclick = toggleSong;
 
+  /* ====== pixel portrait ====== */
+  const PIXEL_CAPTION = "made with a little code, just for you 💕";
+  document.getElementById("pixelCaption").textContent = PIXEL_CAPTION;
+  document.getElementById("pickPixel").onclick = () => { show("pixel"); setTimeout(buildPixel, 500); };
+  let pixelState = null;
+  function renderPixel(t) {
+    const s = pixelState; if (!s) return;
+    const { ctx, W, H, tiles, cell, hover } = s;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#050505";
+    ctx.fillRect(0, 0, W, H);
+    for (const k of tiles) {
+      const a = t >= 1 ? 1 : Math.min(1, Math.max(0, (t - k.delay * 0.5) / 0.5));
+      if (a <= 0) continue;
+      let f = 0;
+      if (hover) {
+        const d = Math.hypot(k.x + cell / 2 - hover.x, k.y + cell / 2 - hover.y);
+        f = Math.max(0, 1 - d / (cell * 6));
+      }
+      const grow = f * 0.6 * cell;
+      const pad = cell * 0.08;
+      const x = k.x + pad - grow / 2, y = k.y + pad - grow / 2, w = cell - 2 * pad + grow;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = k.color;
+      ctx.fillRect(x, y, w, w);
+      if (f > 0) {
+        ctx.globalAlpha = a * f * 0.5;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x, y, w, w);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function buildPixel() {
+    const cvs = document.getElementById("pixelCanvas");
+    const caption = document.getElementById("pixelCaption");
+    const ctx = cvs.getContext("2d");
+    caption.classList.remove("show");
+    pixelState = null;
+    cvs.onpointermove = e => {
+      if (!pixelState || !pixelState.ready) return;
+      const r = cvs.getBoundingClientRect();
+      pixelState.hover = {
+        x: (e.clientX - r.left) * pixelState.W / r.width,
+        y: (e.clientY - r.top) * pixelState.H / r.height
+      };
+      requestAnimationFrame(() => renderPixel(2));
+    };
+    cvs.onpointerleave = () => {
+      if (!pixelState) return;
+      pixelState.hover = null;
+      renderPixel(2);
+    };
+    const img = new Image();
+    img.onload = () => {
+      const W = Math.min(window.innerWidth - 60, 420);
+      const H = Math.round(W * img.height / img.width);
+      const dpr = window.devicePixelRatio || 1;
+      cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cols = 200, cell = W / cols, rows = Math.round(H / cell);
+      const off = document.createElement("canvas");
+      off.width = cols; off.height = rows;
+      const octx = off.getContext("2d");
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = "high";
+      octx.drawImage(img, 0, 0, cols, rows);
+      const data = octx.getImageData(0, 0, cols, rows).data;
+      const tiles = [];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        tiles.push({
+          x: x * cell, y: y * cell,
+          color: `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`,
+          delay: Math.random() * 0.6
+        });
+      }
+      pixelState = { ctx, W, H, tiles, cell, hover: null, ready: false };
+      const start = performance.now(), DUR = 1800;
+      function anim(now) {
+        const t = (now - start) / DUR;
+        renderPixel(t);
+        if (t < 1.4) requestAnimationFrame(anim);
+        else {
+          pixelState.ready = true;
+          caption.classList.add("show");
+        }
+      }
+      requestAnimationFrame(anim);
+    };
+    img.src = PHOTOS[0];
+  }
+
   /* ====== proposal ====== */
   document.getElementById("propTitle").textContent = `${NAME}, will you be my forever? 💍`;
   document.getElementById("pickAsk").onclick = () => show("proposal");
@@ -592,7 +698,7 @@ Love you more than words can say. 💗`;
   /* ====== back ====== */
   backBtn.onclick = () => {
     clearInterval(typingTimer);
-    if (current === "letter" || current === "finale" || current === "gallery" || current === "proposal") {
+    if (current === "letter" || current === "finale" || current === "gallery" || current === "proposal" || current === "pixel") {
       // return to gallery
       document.querySelectorAll(".screen.active").forEach(s => s.classList.remove("active"));
       document.getElementById("choose").classList.add("active");
